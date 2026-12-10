@@ -41,7 +41,7 @@ export function Post() {
       <Seo title={post.title} description={post.seo?.description ?? post.excerpt} type="article" image={post.coverImageUrl} />
       <ReadingProgress target={articleRef} />
 
-      <article ref={articleRef} className="mx-auto w-full max-w-[1080px] px-[20px] sm:px-[28px] lg:px-[48px]">
+      <article ref={articleRef} data-track-post-slug={post.slug} className="mx-auto w-full max-w-[1080px] px-[20px] sm:px-[28px] lg:px-[48px]">
         {/* Header — left-aligned to the frame */}
         <header className="max-w-[720px] pt-[36px]">
           <button

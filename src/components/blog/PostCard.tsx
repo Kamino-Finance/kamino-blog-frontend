@@ -28,6 +28,8 @@ export function PostCard({ post, stagger = true }: { post: ResolvedPost; stagger
       <Link
         to={to}
         viewTransition
+        data-track="post_click"
+        data-track-post-slug={post.slug}
         className="group flex h-full flex-col overflow-hidden rounded-[16px] border-[0.5px] border-border bg-background transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-[2px] hover:border-foreground/15 hover:shadow-lift focus-visible:outline-none focus-visible:shadow-focus-ring"
       >
         <div className="relative aspect-[16/9] overflow-hidden border-b-[0.5px] border-border">
@@ -67,6 +69,8 @@ export function PostRow({ post, onNavigate }: { post: ResolvedPost; onNavigate?:
       to={`/${post.slug}`}
       viewTransition
       onClick={onNavigate}
+      data-track="post_click"
+      data-track-post-slug={post.slug}
       className={clsx(
         'group flex items-center gap-[16px] rounded-[14px] border-[0.5px] border-transparent p-[10px] transition-[background-color,border-color] duration-150 ease-out hover:border-border hover:bg-canvas focus-visible:outline-none focus-visible:shadow-focus-ring',
       )}

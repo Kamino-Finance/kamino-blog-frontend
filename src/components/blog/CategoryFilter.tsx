@@ -32,6 +32,8 @@ export function CategoryFilter({ value, onChange }: { value: FilterValue; onChan
             role="tab"
             aria-selected={active}
             onClick={() => onChange(it.key)}
+            data-track={active ? undefined : 'category_filter'}
+            data-track-category={it.key}
             className="relative shrink-0 rounded-full px-[15px] py-[8px] text-[14px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus-ring"
           >
             {active && (

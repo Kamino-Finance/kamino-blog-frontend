@@ -166,7 +166,9 @@ View-Transitions shared-element cover→hero morph.
 
 ## Analytics
 
-`src/analytics/posthog.ts` owns the PostHog SDK.
+`src/analytics/posthog.ts` owns the PostHog SDK. Production reports to the
+kamino.com app's project through its same-origin `/relay` ingestion proxy; the
+production workflow sets the two public `VITE_POSTHOG_*` values.
 
 - **Off by default.** Local `dev`, `build` and `preview` load nothing unless both
   values are set. To test, point them at a test project or a local mock — never
@@ -182,6 +184,25 @@ View-Transitions shared-element cover→hero morph.
   click-ID, search-keyword and person properties are dropped; form values are
   never captured.
 - **Automated browsers** are skipped; add `?__posthog_debug=true` to test with one.
+
+### Events
+
+PostHog adds its standard properties (`$pathname`, query-free `$current_url`,
+device and session). `src/analytics/blogEvents.ts` sends:
+
+| Event | When | Properties |
+| --- | --- | --- |
+| `$pageview` | Each new pathname (query, hash and same-path navigations are not new pages) | `page_type`: `home` \| `archive` \| `post` \| `category` \| `author` \| `not_found`; posts add `post_slug`, `post_category`; categories `category`; authors `author_slug` |
+| `blog:post_click` | A post hero, card, row or search result | `post_slug`, `source`: `featured` \| `list` \| `highlights` \| `related` \| `search` |
+| `blog:outbound_click` | Launch app, docs, about, contact, socials, RSS | `destination`, `placement`: `nav` \| `mobile_menu` \| `footer` |
+| `blog:share_click` | A post's share buttons | `method`: `copy_link` \| `x` \| `linkedin`, `post_slug` |
+| `blog:category_filter` | Choosing a different category on the index | `category`: `all` or a category slug |
+| `blog:search_open` | Opening search | `trigger`: `button` \| `shortcut` |
+
+Clicks are declarative: `data-track="<name>"` on the clicked element sends
+`blog:<name>` once per click (middle-clicks included on links), with every `data-track-*` attribute on it and its
+ancestors as snake_case properties (the nearest wins). Never put user input in a
+`data-track-*` attribute.
 
 ## Illustrations
 

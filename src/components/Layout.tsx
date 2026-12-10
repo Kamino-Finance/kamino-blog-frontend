@@ -3,6 +3,7 @@ import { BlogTopNav } from './chrome/BlogTopNav'
 import { BlogFooter } from './chrome/BlogFooter'
 import { ScrollToTop } from './ScrollToTop'
 import { SearchProvider } from './SearchProvider'
+import { usePageViews } from '../analytics/blogEvents'
 
 /**
  * App shell: fixed top nav, routed content, footer. Search (the command-palette
@@ -10,6 +11,7 @@ import { SearchProvider } from './SearchProvider'
  * open it. The `<main>` clears the fixed header with top padding.
  */
 export function Layout() {
+  usePageViews()
   return (
     <SearchProvider>
       <div className="flex min-h-screen flex-col">

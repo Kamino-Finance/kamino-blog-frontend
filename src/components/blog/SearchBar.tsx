@@ -12,6 +12,8 @@ export function SearchBar() {
     <button
       type="button"
       onClick={open}
+      data-track="search_open"
+      data-track-trigger="button"
       aria-label="Search posts"
       className="group inline-flex h-[40px] w-full items-center gap-[9px] rounded-full border-[0.5px] border-border bg-background px-[14px] text-left text-muted-foreground transition-[border-color,color] duration-150 hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:shadow-focus-ring sm:w-[248px]"
     >

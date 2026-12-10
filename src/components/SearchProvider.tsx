@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { SearchOverlay } from './blog/SearchOverlay'
+import { capture } from '../analytics/posthog'
 
 /**
  * Search is owned here so any surface can open the command-palette overlay —
@@ -22,12 +23,13 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setOpen((v) => !v)
+        if (!open) capture('blog:search_open', { trigger: 'shortcut' })
+        setOpen(!open)
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  }, [open])
 
   return (
     <SearchContext.Provider value={{ open: openSearch }}>

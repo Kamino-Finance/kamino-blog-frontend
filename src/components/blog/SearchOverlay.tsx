@@ -49,6 +49,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Search the blog"
+        data-track-source="search"
         className="absolute inset-x-0 top-[10vh] mx-auto w-[min(640px,calc(100%-32px))] overflow-hidden rounded-[18px] border-[0.5px] border-border bg-background shadow-lift"
         initial={{ y: -12, opacity: 0, scale: 0.985 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
