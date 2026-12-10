@@ -198,6 +198,13 @@ device and session). `src/analytics/blogEvents.ts` sends:
 | `blog:share_click` | A post's share buttons | `method`: `copy_link` \| `x` \| `linkedin`, `post_slug` |
 | `blog:category_filter` | Choosing a different category on the index | `category`: `all` or a category slug |
 | `blog:search_open` | Opening search | `trigger`: `button` \| `shortcut` |
+| `blog:article_progress` | 25, 50, 75 and 100% of an article has been on screen (100 = its end), once each per article view | `post_slug`, `depth` |
+| `blog:article_link_click` | A link in an article's text — CTA attribution for app, docs and partner links | `post_slug`, `link_domain` (`blog` for blog links, `email` for mailto); blog links (relative or on kamino.com/blog) add `link_path` (the router path of a real page, else `not-found`); other Kamino links report a known host (else `kamino.com`) and add `link_section` when it is a known product section (e.g. `borrow`, `earn`, `docs`); other sites send only their domain (last two labels; none when that is ambiguous, e.g. `co.uk`, or an IP address); page-relative blog links send no path |
+| `$pageleave` | Leaving the site from a page | PostHog's `$prev_pageview_*` duration and scroll depth |
+
+Each `$pageview` after the first also carries PostHog's `$prev_pageview_*`
+duration and scroll depth of the page before it. Outbound clicks on a post are
+attributed to it through `$pathname`.
 
 Clicks are declarative: `data-track="<name>"` on the clicked element sends
 `blog:<name>` once per click (middle-clicks included on links), with every `data-track-*` attribute on it and its

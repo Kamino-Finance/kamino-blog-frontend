@@ -92,7 +92,7 @@ describe('startAnalytics', () => {
         person_profiles: 'identified_only',
         autocapture: false,
         capture_pageview: false,
-        capture_pageleave: false,
+        capture_pageleave: true,
         disable_session_recording: true,
         advanced_disable_flags: true,
         save_campaign_params: false,
