@@ -10,6 +10,7 @@ import { Post } from './pages/Post'
 import { Category } from './pages/Category'
 import { Author } from './pages/Author'
 import { NotFound } from './pages/NotFound'
+import { startAnalytics } from './analytics/posthog'
 
 // Base path the app is mounted under. Locally '/'; production builds set
 // `BLOG_BASE=/blog/` (see vite.config.ts), from which the router basename
@@ -36,6 +37,8 @@ const router = createBrowserRouter(
   ],
   { basename },
 )
+
+startAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
