@@ -234,6 +234,7 @@ authors and publishes there.
 | `BLOG_BASE` | build | Subpath base, e.g. `/blog/`. Sets asset paths + router basename. |
 | `SITE_URL` | build (feeds) | Canonical URL for `sitemap.xml` + `feed.xml`, e.g. `https://kamino.com/blog`. |
 | `SANITY_PROJECT_ID` | build (optional) | Overrides the default `2kksiz70` if you ever point at another project. |
+| `VITE_POSTHOG_KEY` / `VITE_POSTHOG_API_HOST` | build (optional) | Public PostHog key and ingestion host; analytics is off unless both are set. See README → Analytics. |
 | `GITHUB_APP_PRIVATE_KEY_BASE64` | Sanity Function | Base64-encoded GitHub App PEM. Managed only with `sanity functions env`; never exposed to the Studio/browser. |
 
 ---

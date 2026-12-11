@@ -11,16 +11,18 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint",
+    "check": "npm run typecheck && npm run lint && npm run test",
     "feeds": "tsx scripts/generate-feeds.ts",
     "sync": "tsx scripts/sync-content.ts",
     "seed:sanity": "tsx scripts/seed-sanity.ts",
     "prebuild": "tsx scripts/sync-content.ts && tsx scripts/generate-feeds.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run --dir src"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
+    "posthog-js": "1.438.7",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.14.2"
@@ -43,6 +45,7 @@
     "tsx": "^4.20.6",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitest": "^4.1.12"
   }
 }

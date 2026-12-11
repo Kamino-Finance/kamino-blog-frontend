@@ -135,6 +135,8 @@ in `kamino-webapp`).
 | `BLOG_BASE` | build | Subpath base, e.g. `/blog/`. Sets asset paths + router basename. Leave unset for local dev. |
 | `SITE_URL` | build (feeds) | Canonical URL for `sitemap.xml` + `feed.xml`. |
 | `SANITY_PROJECT_ID` | build (optional) | Overrides the default `2kksiz70`. |
+| `VITE_POSTHOG_KEY` | build (optional) | Public PostHog project key. Analytics is off unless this and `VITE_POSTHOG_API_HOST` are set. |
+| `VITE_POSTHOG_API_HOST` | build (optional) | PostHog ingestion host or same-origin relay path, e.g. kamino.com's `/relay`. |
 | `GITHUB_APP_PRIVATE_KEY_BASE64` | Sanity Function | Base64-encoded private key for the repository-scoped GitHub App. Set with `sanity functions env add`, never as a Studio variable. |
 
 ---
@@ -161,6 +163,25 @@ Routes (`src/main.tsx`): `/` index · `/:slug` post · `/category/:slug` ·
 View-Transitions shared-element cover→hero morph.
 
 ---
+
+## Analytics
+
+`src/analytics/posthog.ts` owns the PostHog SDK.
+
+- **Off by default.** Local `dev`, `build` and `preview` load nothing unless both
+  values are set. To test, point them at a test project or a local mock — never
+  the production key.
+- **Explicit events only.** No autocapture, automatic pageviews, session replay,
+  surveys, feature flags or remote config. The SDK is bundled
+  (`posthog-js/no-external`, pinned) and never loads remote scripts.
+- **Privacy.** Anonymous visitors get no person profile; the blog never calls
+  `identify` and keeps its own `localStorage` (`kamino_blog`; memory when unavailable, never a cookie), so
+  the app's wallet identity never reaches blog events. URLs lose their query string and fragment;
+  paths are sent only for real blog pages (anything else reports as
+  `/blog/not-found`) and other sites' URLs only as their origin; campaign,
+  click-ID, search-keyword and person properties are dropped; form values are
+  never captured.
+- **Automated browsers** are skipped; add `?__posthog_debug=true` to test with one.
 
 ## Illustrations
 
