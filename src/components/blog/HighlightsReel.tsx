@@ -27,7 +27,7 @@ export function HighlightsReel({ posts }: { posts: ResolvedPost[] }) {
   if (posts.length === 0) return null
 
   return (
-    <section aria-label="Highlights" className="w-full">
+    <section aria-label="Highlights" className="w-full" data-track-source="highlights">
       <div className="mx-auto flex max-w-[1120px] items-end justify-between gap-[16px] px-[20px] sm:px-[28px] lg:px-[48px]">
         <Heading as="h2" scale="feature">
           Highlights

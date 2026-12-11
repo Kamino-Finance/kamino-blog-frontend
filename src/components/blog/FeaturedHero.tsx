@@ -28,6 +28,9 @@ export function FeaturedHero({ post }: { post: ResolvedPost }) {
       <Link
         to={to}
         viewTransition
+        data-track="post_click"
+        data-track-post-slug={post.slug}
+        data-track-source="featured"
         className="group grid overflow-hidden rounded-[20px] border-[0.5px] border-border bg-background shadow-lift transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-[2px] hover:shadow-[0_2px_4px_0_color-mix(in_srgb,var(--base-foreground)_5%,transparent),0_20px_48px_-16px_color-mix(in_srgb,var(--base-foreground)_18%,transparent)] focus-visible:outline-none focus-visible:shadow-focus-ring lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)]"
       >
         <div className="flex flex-col justify-center gap-[18px] p-[28px] sm:p-[40px] lg:py-[48px]">

@@ -20,7 +20,7 @@ export function BlogTopNav() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header className="fixed inset-x-0 top-0 z-40" data-track-placement="nav">
       <div
         className="absolute inset-0 transition-[background-color,border-color,backdrop-filter] duration-300 ease-out"
         style={{
@@ -52,6 +52,8 @@ export function BlogTopNav() {
             href={KAMINO_APP}
             target="_blank"
             rel="noreferrer"
+            data-track="outbound_click"
+            data-track-destination="app"
             className="hidden h-[38px] items-center gap-[6px] rounded-full bg-foreground px-[16px] text-[14px] font-medium text-background transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-[0.5px] hover:shadow-lift active:translate-y-0 sm:inline-flex"
           >
             Launch app
@@ -77,6 +79,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
   return (
     <motion.div
       className="fixed inset-0 z-50 sm:hidden"
+      data-track-placement="mobile_menu"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -122,6 +125,8 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             href={KAMINO_APP}
             target="_blank"
             rel="noreferrer"
+            data-track="outbound_click"
+            data-track-destination="app"
             className="mt-[12px] inline-flex h-[46px] items-center justify-center gap-[6px] rounded-full bg-foreground text-[15px] font-medium text-background"
           >
             Launch app

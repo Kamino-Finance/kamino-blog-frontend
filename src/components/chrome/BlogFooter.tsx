@@ -12,7 +12,7 @@ import { KAMINO_APP, KAMINO_SITE, KAMINO_DOCS, CONTACT_EMAIL, SOCIAL } from '../
  */
 export function BlogFooter() {
   return (
-    <footer className="relative mt-[64px] overflow-hidden bg-foreground text-background">
+    <footer className="relative mt-[64px] overflow-hidden bg-foreground text-background" data-track-placement="footer">
       <div className="mx-auto max-w-[1120px] px-[20px] pb-[40px] pt-[64px] sm:px-[28px] lg:px-[48px]">
         <div className="flex flex-col gap-[48px] md:flex-row md:justify-between">
           <div className="max-w-[300px]">
@@ -24,6 +24,8 @@ export function BlogFooter() {
             </p>
             <a
               href="/feed.xml"
+              data-track="outbound_click"
+              data-track-destination="rss"
               className="mt-[18px] inline-flex items-center gap-[7px] text-[13px] font-medium text-background/70 transition-hover-colors hover:text-background"
             >
               <RssIcon size={15} /> RSS feed
@@ -40,12 +42,20 @@ export function BlogFooter() {
               ))}
             </FooterCol>
             <FooterCol title="Product">
-              <FooterA href={KAMINO_APP}>Launch app</FooterA>
-              <FooterA href={KAMINO_DOCS}>Docs</FooterA>
+              <FooterA href={KAMINO_APP} destination="app">
+                Launch app
+              </FooterA>
+              <FooterA href={KAMINO_DOCS} destination="docs">
+                Docs
+              </FooterA>
             </FooterCol>
             <FooterCol title="Company">
-              <FooterA href={KAMINO_SITE}>About</FooterA>
-              <FooterA href={CONTACT_EMAIL}>Contact</FooterA>
+              <FooterA href={KAMINO_SITE} destination="about">
+                About
+              </FooterA>
+              <FooterA href={CONTACT_EMAIL} destination="contact">
+                Contact
+              </FooterA>
             </FooterCol>
           </div>
         </div>
@@ -84,12 +94,14 @@ function FooterLink({ to, children }: { to: string; children: React.ReactNode })
   )
 }
 
-function FooterA({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterA({ href, destination, children }: { href: string; destination: string; children: React.ReactNode }) {
   const external = href.startsWith('http')
   return (
     <li>
       <a
         href={href}
+        data-track="outbound_click"
+        data-track-destination={destination}
         target={external ? '_blank' : undefined}
         rel={external ? 'noreferrer' : undefined}
         className="text-[13.5px] text-background/60 transition-hover-colors hover:text-background"
@@ -107,6 +119,8 @@ function Social({ name, href }: { name: 'x' | 'discord' | 'telegram' | 'linkedin
       target="_blank"
       rel="noreferrer"
       aria-label={name}
+      data-track="outbound_click"
+      data-track-destination={name}
       className="text-background/55 transition-hover-colors hover:text-background"
     >
       <SocialGlyph name={name} size={17} />

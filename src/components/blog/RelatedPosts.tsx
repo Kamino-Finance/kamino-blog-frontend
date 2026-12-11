@@ -13,7 +13,7 @@ export function RelatedPosts({ post }: { post: ResolvedPost }) {
   if (related.length === 0) return null
 
   return (
-    <section className="mt-[80px] border-t-[0.5px] border-border bg-canvas/50 py-[64px]">
+    <section className="mt-[80px] border-t-[0.5px] border-border bg-canvas/50 py-[64px]" data-track-source="related">
       <Container size="wide">
         <Heading as="h2" scale="feature" className="mb-[28px]">
           Keep reading

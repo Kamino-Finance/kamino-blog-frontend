@@ -25,6 +25,8 @@ export function PostListItem({ post, stagger = true }: { post: ResolvedPost; sta
       <Link
         to={to}
         viewTransition
+        data-track="post_click"
+        data-track-post-slug={post.slug}
         className="group grid items-start gap-[24px] focus-visible:outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] md:gap-[44px]"
       >
         <div className="order-2 flex flex-col md:order-1">
