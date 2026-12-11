@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { articleLinkTracking } from '../../analytics/blogEvents'
 
 /**
  * Renders the restricted inline markdown carried by content strings:
@@ -21,13 +22,13 @@ function renderLink(children: ReactNode, href: string, key: string): ReactNode {
   const external = href.startsWith('http') || href.startsWith('mailto:')
   if (external) {
     return (
-      <a key={key} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined} className={LINK_CLASS}>
+      <a key={key} href={href} {...articleLinkTracking(href)} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined} className={LINK_CLASS}>
         {children}
       </a>
     )
   }
   return (
-    <Link key={key} to={href} className={LINK_CLASS}>
+    <Link key={key} to={href} {...articleLinkTracking(href)} className={LINK_CLASS}>
       {children}
     </Link>
   )

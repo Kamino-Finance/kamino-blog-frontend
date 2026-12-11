@@ -13,6 +13,7 @@ import { AuthorCard } from '../components/blog/AuthorCard'
 import { NotFound } from './NotFound'
 import { Seo } from '../components/Seo'
 import { getPost } from '../content/source'
+import { useReadMilestones } from '../analytics/blogEvents'
 import { ChevronLeftIcon } from '../design/icons'
 
 /**
@@ -25,6 +26,7 @@ export function Post() {
   const post = slug ? getPost(slug) : undefined
   const articleRef = useRef<HTMLElement>(null)
   const navigate = useNavigate()
+  useReadMilestones(articleRef, post?.slug)
 
   // Go back to where the reader came from; fall back to home if they landed
   // here directly (no in-app history).

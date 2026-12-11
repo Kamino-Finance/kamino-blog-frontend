@@ -110,7 +110,8 @@ async function loadPostHog(config: AnalyticsConfig, debugging: boolean): Promise
     person_profiles: 'identified_only',
     autocapture: false,
     capture_pageview: false,
-    capture_pageleave: false,
+    // posthog-js sends $pageleave on unload even with manual pageviews, carrying the last page's duration and scroll depth.
+    capture_pageleave: true,
     capture_heatmaps: false,
     disable_session_recording: true,
     disable_surveys: true,
