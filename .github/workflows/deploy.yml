@@ -47,7 +47,7 @@ jobs:
         env:
           SANITY_READ_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
           SANITY_SYNC_REQUIRED: 'true'
-          VITE_POSTHOG_KEY: phc_DaJEZfybed6hd2Z2Lkj2SGowcsStAaoCTi9d4gEkABae
+          VITE_POSTHOG_KEY: phc_sxm522VptBmdKSeeMNP9QGcwZKjZePQDFVtmZorVfahk
           VITE_POSTHOG_API_HOST: /relay
 
       - name: Configure AWS credentials
