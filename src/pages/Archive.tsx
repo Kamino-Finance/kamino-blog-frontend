@@ -25,7 +25,7 @@ export function Archive() {
 
   return (
     <>
-      <Seo title="All posts" description="Every post from the Kamino blog — announcements, partner stories, and deep dives." />
+      <Seo title="All posts" path="/posts" description="Every post from the Kamino blog — announcements, partner stories, and deep dives." />
       <Container>
         <div ref={topRef} className="scroll-mt-[92px]" />
         <header className="max-w-[680px] pb-[28px] pt-[52px] sm:pt-[64px]">

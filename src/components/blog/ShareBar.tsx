@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import clsx from 'clsx'
+import { useLocation } from 'react-router-dom'
 import { SocialGlyph } from '../../design/BrandMarks'
 import { LinkIcon, CheckIcon } from '../../design/icons'
 
@@ -9,7 +10,8 @@ import { LinkIcon, CheckIcon } from '../../design/icons'
  */
 export function ShareBar({ title, className }: { title: string; className?: string }) {
   const [copied, setCopied] = useState(false)
-  const url = typeof window !== 'undefined' ? window.location.href : ''
+  const { pathname } = useLocation()
+  const url = useSyncExternalStore(subscribeToNothing, currentUrl, () => import.meta.env.SITE_URL + pathname)
 
   async function copy() {
     try {
@@ -63,3 +65,6 @@ function ShareIconLink({ href, label, method, children }: { href: string; label:
     </a>
   )
 }
+
+const subscribeToNothing = () => () => {}
+const currentUrl = () => window.location.href

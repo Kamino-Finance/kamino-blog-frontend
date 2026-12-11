@@ -40,7 +40,7 @@ export function Post() {
 
   return (
     <>
-      <Seo title={post.title} description={post.seo?.description ?? post.excerpt} type="article" image={post.coverImageUrl} />
+      <Seo title={post.title} path={`/${post.slug}`} description={post.seo?.description ?? post.excerpt} type="article" image={post.coverImageUrl} />
       <ReadingProgress target={articleRef} />
 
       <article ref={articleRef} data-track-post-slug={post.slug} className="mx-auto w-full max-w-[1080px] px-[20px] sm:px-[28px] lg:px-[48px]">

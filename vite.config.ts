@@ -11,10 +11,13 @@ import react from '@vitejs/plugin-react'
  * `base` controls the path the app is served from. Locally it runs at the
  * origin root for a clean dev experience; in production the blog lives at
  * `kamino.com/blog`, so set `BLOG_BASE=/blog/` at build time (and the matching
- * `<BrowserRouter basename>` — see `src/main.tsx`). See README.md → Deploying.
+ * router basename — see `src/routes.tsx`). See README.md → Deploying.
  */
 export default defineConfig({
   base: process.env.BLOG_BASE ?? '/',
+  define: {
+    'import.meta.env.SITE_URL': JSON.stringify((process.env.SITE_URL ?? 'https://kamino.com/blog').replace(/\/$/, '')),
+  },
   plugins: [react()],
   server: { port: 5250 },
   preview: { port: 5250 },

@@ -15,7 +15,7 @@ export function Author() {
 
   return (
     <>
-      <Seo title={author.name} description={author.bio ?? `Posts by ${author.name} on the Kamino blog.`} />
+      <Seo title={author.name} path={`/authors/${author.slug}`} description={author.bio ?? `Posts by ${author.name} on the Kamino blog.`} />
       <Container size="wide">
         <header className="flex max-w-[680px] flex-col gap-[18px] pb-[40px] pt-[52px] sm:pt-[64px]">
           <div>

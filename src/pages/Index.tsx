@@ -34,7 +34,7 @@ export function Index() {
 
   return (
     <>
-      <Seo description="Product launches, partner stories, and deep dives from the team building onchain finance at Kamino." />
+      <Seo path="/" description="Product launches, partner stories, and deep dives from the team building onchain finance at Kamino." />
 
       <Container>
         <div className="pt-[52px] sm:pt-[64px]">

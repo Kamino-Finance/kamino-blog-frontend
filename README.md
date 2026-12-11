@@ -43,7 +43,7 @@ deployment lifecycle is owned by this repository.
 ```bash
 npm ci
 npm run dev        # http://localhost:5250
-npm run build      # sync from Sanity → generate feeds → typecheck → build to dist/
+npm run build      # sync from Sanity → generate feeds → typecheck → build and prerender to dist/
 npm run check      # typecheck + lint
 ```
 
@@ -110,9 +110,9 @@ The app is subpath-ready. Build with the base path and canonical URL set:
 BLOG_BASE=/blog/ SITE_URL=https://kamino.com/blog npm run build
 ```
 
-`vite.config.ts` reads `BLOG_BASE` (asset paths); `src/main.tsx` derives the
-router `basename` from it automatically. `public/sitemap.xml` and
-`public/feed.xml` regenerate on every build from `SITE_URL`.
+`vite.config.ts` reads `BLOG_BASE` (asset paths); `src/routes.tsx` derives the
+router `basename` from it automatically. `public/sitemap.xml`,
+`public/feed.xml` and each page's canonical URL come from `SITE_URL`.
 
 Production deploys are defined in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 The workflow builds on pushes to `master` or manual dispatches, assumes the AWS
@@ -122,7 +122,9 @@ and invalidates the blog's viewer and rewritten mutable paths. CloudFront select
 the blog origin for `/blog` and `/blog/*`; its viewer-request function maps SPA
 routes to `blog/index.html` and keeps the `/blog` prefix on files, so blog cache
 entries never collide with the webapp's (see `scripts/cloudformation/README.md`
-in `kamino-webapp`).
+in `kamino-webapp`). The prerendered pages are uploaded under `blog/pages/`; the
+function change that serves them is in [`HANDOFF.md`](HANDOFF.md) (Step 3 →
+Serving the prerendered pages).
 
 ---
 
@@ -133,7 +135,7 @@ in `kamino-webapp`).
 | `SANITY_READ_TOKEN` | build | Pull published content from Sanity. Required by the production workflow. |
 | `SANITY_SYNC_REQUIRED` | production build | Fail instead of deploying seed content when Sanity cannot be read. |
 | `BLOG_BASE` | build | Subpath base, e.g. `/blog/`. Sets asset paths + router basename. Leave unset for local dev. |
-| `SITE_URL` | build (feeds) | Canonical URL for `sitemap.xml` + `feed.xml`. |
+| `SITE_URL` | build | Canonical URL for `sitemap.xml`, `feed.xml` and page metadata. |
 | `SANITY_PROJECT_ID` | build (optional) | Overrides the default `2kksiz70`. |
 | `VITE_POSTHOG_KEY` | build (optional) | Public PostHog project key. Analytics is off unless this and `VITE_POSTHOG_API_HOST` are set. |
 | `VITE_POSTHOG_API_HOST` | build (optional) | PostHog ingestion host or same-origin relay path, e.g. kamino.com's `/relay`. |
@@ -158,9 +160,19 @@ studio/           the Sanity Studio, Blueprint, and publish function
 public/fonts/     vendored Aeonik / Aeonik Fono
 ```
 
-Routes (`src/main.tsx`): `/` index · `/:slug` post · `/category/:slug` ·
+Routes (`src/routes.tsx`): `/` index · `/:slug` post · `/category/:slug` ·
 `/authors/:slug` · `*` 404. Uses a **data router** — required for the
 View-Transitions shared-element cover→hero morph.
+
+**Prerendering.** `npm run build` also builds `src/entry-server.tsx` for Node
+and runs `scripts/prerender.ts`, which renders every route of
+`prerenderPaths()` (home, `/posts`, categories, authors and posts) into
+`dist/pages/<path>/index.html` with that page's `<Seo>` tags in `<head>`.
+The browser hydrates a prerendered page and renders any other path from the
+`dist/index.html` shell. Render code therefore runs in Node too: read
+`window` and `document` in effects and event handlers, not while rendering.
+A slug containing `.`, `%`, `?`, `#`, `/`, `\` or whitespace gets no page
+and cannot be opened directly. Hosting is in [`HANDOFF.md`](HANDOFF.md) (Step 3).
 
 ---
 
