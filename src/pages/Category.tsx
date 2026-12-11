@@ -19,7 +19,7 @@ export function Category() {
 
   return (
     <>
-      <Seo title={category.name} description={category.description} />
+      <Seo title={category.name} path={`/category/${category.slug}`} description={category.description} />
       <Container size="wide">
         <header className="max-w-[680px] pb-[40px] pt-[52px] sm:pt-[64px]">
           <Eyebrow style={{ color: category.accentVar }}>Category</Eyebrow>

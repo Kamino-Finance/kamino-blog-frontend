@@ -79,7 +79,7 @@ function isArticleUrl(postSlug: string): boolean {
 export function articleLinkTracking(href: string): Record<`data-${string}`, string> {
   const link = { 'data-track': 'article_link_click' }
   if (isPageRelative(href)) return { ...link, 'data-track-link-domain': 'blog' }
-  const url = parseUrl(href, window.location.href)
+  const url = parseUrl(href, pageLocation().href)
   if (!url) return link
   if (url.protocol === 'mailto:') return { ...link, 'data-track-link-domain': 'email' }
   const blogRoute = blogRouteOf(href, url)
@@ -101,8 +101,12 @@ export function articleLinkTracking(href: string): Record<`data-${string}`, stri
 
 function blogRouteOf(href: string, url: URL): string | undefined {
   if (isRootRelative(href)) return href.split(/[?#]/, 1)[0]
-  const base = url.host === window.location.host ? import.meta.env.BASE_URL : BLOG_SITE_HOST.test(url.hostname) ? BLOG_SITE_BASE : undefined
+  const base = url.host === pageLocation().host ? import.meta.env.BASE_URL : BLOG_SITE_HOST.test(url.hostname) ? BLOG_SITE_BASE : undefined
   return base !== undefined && `${url.pathname}/`.startsWith(base) ? url.pathname.slice(base.length - 1) : undefined
+}
+
+function pageLocation(): { href: string; host: string } {
+  return typeof window === 'undefined' ? new URL(import.meta.env.SITE_URL) : window.location
 }
 
 function isPageRelative(href: string): boolean {

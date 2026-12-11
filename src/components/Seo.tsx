@@ -12,15 +12,17 @@ export function Seo({
   description,
   image,
   type = 'website',
-  canonical,
+  path,
 }: {
   title?: string
   description: string
   image?: string
   type?: 'website' | 'article'
-  canonical?: string
+  /** The page's router path, for its canonical URL. Pages without one are not indexed. */
+  path?: string
 }) {
   const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — onchain finance, in the open`
+  const canonical = path && import.meta.env.SITE_URL + (path === '/' ? '' : path)
   return (
     <>
       <title>{fullTitle}</title>
@@ -35,7 +37,7 @@ export function Seo({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       {image && <meta name="twitter:image" content={image} />}
-      {canonical && <link rel="canonical" href={canonical} />}
+      {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
     </>
   )
 }

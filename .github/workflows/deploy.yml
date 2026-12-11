@@ -76,14 +76,23 @@ jobs:
             --delete \
             --exclude "blog/*" \
             --exclude "assets/*" \
+            --exclude "pages/*" \
             --exclude "index.html" \
             --cache-control "public,max-age=3600"
 
           aws s3 sync dist "s3://$BLOG_BUCKET/blog" \
             --delete \
             --exclude "assets/*" \
+            --exclude "pages/*" \
             --exclude "index.html" \
             --cache-control "public,max-age=3600"
+
+          # Prerendered routes, read once the kamino.com function maps /blog/<path> to
+          # blog/pages/<path>/index.html. Uncached like index.html so publishes show at once.
+          aws s3 sync dist/pages "s3://$BLOG_BUCKET/blog/pages" \
+            --delete \
+            --cache-control "no-cache,no-store,must-revalidate" \
+            --content-type "text/html"
 
           for prefix in "" "blog/"; do
             aws s3 cp dist/index.html "s3://$BLOG_BUCKET/${prefix}index.html" \

@@ -68,20 +68,25 @@ scoped names, not dependencies. Rename them freely.
 
 The app is already subpath-ready. Build it with the base path set, and the router
 derives its `basename` automatically ([`vite.config.ts`](vite.config.ts) reads
-`BLOG_BASE`; [`src/main.tsx`](src/main.tsx) reads it back):
+`BLOG_BASE`; [`src/routes.tsx`](src/routes.tsx) reads it back):
 
 ```bash
 BLOG_BASE=/blog/ SITE_URL=https://kamino.com/blog npm run build
 ```
 
 That makes every asset URL resolve under `/blog/` and mounts the router there.
-The production workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+The build also prerenders every public route (home, `/posts`, categories,
+authors and posts) into `dist/pages/<path>/index.html`, so the article, its
+metadata and its links are in the HTML before any script runs. `dist/index.html`
+stays the client-rendered shell. The production workflow in
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
 1. Fetches published content from Sanity.
-2. Builds the app with the production base and canonical URL.
+2. Builds and prerenders the app with the production base and canonical URL.
 3. Assumes `gh-kamino-blog-frontend-kamino-com-deploy` through GitHub OIDC.
 4. Uploads hashed assets with immutable caching and mutable files with short caching.
-5. Uploads `index.html` with caching disabled.
+5. Uploads `index.html` and the prerendered `pages/` with caching disabled,
+   deleting pages of posts that are no longer published.
 6. Invalidates both the public blog paths and their rewritten mutable paths in
    CloudFront. Hashed assets do not require invalidation.
 
@@ -91,6 +96,71 @@ files at their `/blog/...` path, so the bucket keeps the build under `blog/`.
 The workflow also uploads to the bucket root until the kamino.com stack update
 that stops stripping the prefix ships. Redirects from the legacy blog
 hostnames are managed separately in Cloudflare.
+
+### Serving the prerendered pages
+
+Until the kamino.com viewer-request function changes, every blog route still
+gets the `blog/index.html` shell and the uploaded `blog/pages/` objects are
+unused. Switching to them is a change to the `kamino-webapp` stack, not this
+repository, and must follow this order:
+
+1. **Deploy this repository first.** Let `Deploy blog to AWS` finish on
+   `master`, then check that
+   `aws s3 ls s3://kamino-blog-frontend-761317575087/blog/pages/` lists
+   `index.html`, `posts/`, `category/`, `authors/` and one folder per post,
+   and that `aws s3api head-object --bucket kamino-blog-frontend-761317575087 --key blog/pages/index.html`
+   shows `ContentType: text/html` and `CacheControl: no-cache,no-store,must-revalidate`.
+2. **Change the function.** In `Kamino-Finance/kamino-webapp`,
+   `scripts/cloudformation/template.yaml`, resource `SEORewriteFunction`
+   (`SEORewriteFunction-<Environment>`, the viewer-request function of the
+   `/blog`, `/blog/*` and default behaviors of distribution `E1QQ8YB7TQ30G2`),
+   replace the two blog branches of `handler` with:
+
+   ```js
+   if (uri === '/blog' || uri === '/blog/') {
+       request.uri = '/blog/pages/index.html';
+       return request;
+   }
+
+   // Extension-less blog routes read their prerendered page, keeping the /blog
+   // prefix in the cache key. Files (a dot in the last segment) pass through.
+   if (uri.startsWith('/blog/')) {
+       var lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
+       if (!lastSegment.includes('.')) {
+           request.uri = '/blog/pages' + uri.substring(5).replace(/\/+$/, '') + '/index.html';
+       }
+   }
+   ```
+
+   Update the stack as in that repository's `scripts/cloudformation/README.md`
+   ("How to update the stack"); the change set must modify only
+   `SEORewriteFunction`. Cache behaviors, cache policies, `CustomErrorResponses`
+   and the deploy role stay as they are. No invalidation is needed: the new
+   cache keys (`/blog/pages/...`) have never been cached.
+3. **Verify on `https://kamino.com`** with `curl -s` and no JavaScript:
+   - `/blog`, `/blog/` and `/blog/<slug>` (with and without a trailing slash)
+     return HTML whose `<div id="root" data-prerendered-route=...>` holds the
+     page, with its `<title>`, description, `og:*` tags and
+     `<link rel="canonical" href="https://kamino.com/blog/...">`.
+   - `/blog/category/<slug>`, `/blog/authors/<slug>` and `/blog/posts` do the same.
+   - `/blog/sitemap.xml`, `/blog/feed.xml` and a `/blog/assets/*` file are
+     unchanged, and a webapp deep link such as `/lending/multiply` still returns
+     the webapp.
+   - In a browser, opening a post directly and then following links works,
+     with one PostHog `$pageview` per page.
+
+**Not found.** A blog URL with no prerendered page, such as an unpublished
+post, a legacy `blog.kamino.finance/<old-slug>` link that Cloudflare
+redirects here, or a differently cased route such as `/blog/POSTS`, misses in S3. The distribution-wide `CustomErrorResponses`
+then return the webapp's `/index.html` with status 200, as they already do for
+missing blog files. This replaces today's blog "not found" page and was
+accepted for this change.
+
+**Rollback.** Revert `SEORewriteFunction` to its previous code first; blog
+routes return to the `blog/index.html` shell, which every deploy still
+uploads. Only then revert this repository: its previous workflow syncs
+`blog/` with `--delete` and would remove `blog/pages/` while the function
+still reads it.
 
 ---
 
@@ -232,7 +302,7 @@ authors and publishes there.
 | `SANITY_READ_TOKEN` | build | Read published content from Sanity. Required by the production workflow. |
 | `SANITY_SYNC_REQUIRED` | production build | Fail instead of deploying seed content when Sanity cannot be read. |
 | `BLOG_BASE` | build | Subpath base, e.g. `/blog/`. Sets asset paths + router basename. |
-| `SITE_URL` | build (feeds) | Canonical URL for `sitemap.xml` + `feed.xml`, e.g. `https://kamino.com/blog`. |
+| `SITE_URL` | build | Canonical URL for `sitemap.xml`, `feed.xml` and page metadata, e.g. `https://kamino.com/blog`. |
 | `SANITY_PROJECT_ID` | build (optional) | Overrides the default `2kksiz70` if you ever point at another project. |
 | `VITE_POSTHOG_KEY` / `VITE_POSTHOG_API_HOST` | build (optional) | Public PostHog key and ingestion host; analytics is off unless both are set. See README → Analytics. |
 | `GITHUB_APP_PRIVATE_KEY_BASE64` | Sanity Function | Base64-encoded GitHub App PEM. Managed only with `sanity functions env`; never exposed to the Studio/browser. |
@@ -255,6 +325,7 @@ you're keeping, so leave them. They are the only external coupling points.
 - [ ] Builds clean standalone with `BLOG_BASE=/blog/ SITE_URL=https://kamino.com/blog`
 - [ ] `Deploy blog to AWS` completes from `master` using GitHub OIDC
 - [ ] `/blog` and `/blog/*` resolve on kamino.com, assets load under `/blog`, SPA fallback works
+- [ ] Viewer-request function serves `blog/pages/` (Step 3 → Serving the prerendered pages) and a post's HTML contains the article without JavaScript
 - [ ] Cloudflare redirects point legacy blog hostnames at `https://kamino.com/blog`
 - [ ] Sanity Blueprint deployed and `deploy-blog` has its GitHub App private key
 - [ ] Old direct-to-GitHub Sanity webhooks disabled; a test publish triggers one build
